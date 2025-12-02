@@ -31,19 +31,12 @@ UpdateJoypad:
     ldh a, [rP1]
     ldh a, [rP1]
     ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
     or $F0            ; Mask upper byte
     ld b, a           ; Save button state (A, B, Select, Start) in B
 
     ; --- Read Up, Down, Left, Right ---
     ld a, JOYP_GET_CTRL_PAD
     ldh [rP1], a
-    ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
     ldh a, [rP1]
     ldh a, [rP1]
     ldh a, [rP1]
