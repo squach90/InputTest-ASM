@@ -1,7 +1,7 @@
 ; =======================
 ; | Input Test in ASM   |
-; | @squach90           |
-; | github.com/squach90 |
+; | @wirenux            |
+; | github.com/wirenux  |
 ; =======================
 
 INCLUDE "hardware.inc"
@@ -23,70 +23,55 @@ InputTSEnd:
 SECTION "Main", ROM0
 
 UpdateJoypad:
-    ; --- Read A, B, Start, Select ---
+    ; Read buttons (A, B, Start, Select)
     ld a, JOYP_GET_BUTTONS
     ldh [rP1], a
-    ; Lots reading to stabilize the signal
     ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
-    or $F0            ; Mask upper byte
-    ld b, a           ; Save button state (A, B, Select, Start) in B
+    or $F0
+    ld b, a
 
-    ; --- Read Up, Down, Left, Right ---
+    ; Read D-Pad (Up, Down, Left, Right)
     ld a, JOYP_GET_CTRL_PAD
     ldh [rP1], a
     ldh a, [rP1]
-    ldh a, [rP1]
-    ldh a, [rP1]
     or $F0
+    swap a
+    xor b          ; combine
+    ld b, a
 
-    ; --- Combine and Inverse ---
-    swap a            ; Set D-Pad in upper byte
-    xor b             ; Combine D-Pad and button
-
-    ld b, a           ; B get complete state
-
-    ; -- Desactive P1 --
+    ; Disable P1
     ld a, JOYP_GET_NONE
     ldh [rP1], a
 
-    ; --- Calcul NewKeys (Just Pressed) ---
-    ldh a, [hCurrentKeys] ; Old state
+    ; Compute new keys
+    ldh a, [hCurrentKeys]
     xor b
     and b
     ldh [hNewKeys], a
 
-    ; --- Save CurrentKeys ---
     ld a, b
     ldh [hCurrentKeys], a
     ret
+
 
 ; ====================================
 ;              PutTile
 ; ====================================
 PutTile:
-    PUSH AF
-    PUSH BC
-    LD A, C
-    LD L, A
-    LD H, 0
-    ADD HL, HL
-    ADD HL, HL
-    ADD HL, HL
-    ADD HL, HL
-    ADD HL, HL
-    LD A, B
-    LD E, A
-    LD D, 0
-    ADD HL, DE
-    LD DE, $9800
-    ADD HL, DE
-    POP BC
-    POP AF
-    LD [HL], A
-    RET
+    ld l, c      ; L = Y
+    ld h, 0      ; HL = Y
+    add hl, hl   ; * 2
+    add hl, hl   ; * 4
+    add hl, hl   ; * 8
+    add hl, hl   ; * 16
+    add hl, hl   ; * 32
+    ld e, b      ; E = X
+    ld d, 0      ; DE = X
+    add hl, de   ; HL = (Y * 32) + X
+    ld de, $9800
+    add hl, de   ; HL = $9800 + offset
+    ld [hl], a
+    ret
 
 ; ====================================
 ;             WaitVBlank
